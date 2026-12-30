@@ -1,0 +1,47 @@
+# Sonda de conocimiento del 008, brazo B2. Los demás brazos, con --set:
+#   B4: model.n_layers=4      L: model.loops=2
+#   L+signo: model.loops=2 model.kind=experiments/008-densidad-bucle/piezas/modelo.py:SondaSigno
+#   L+N+X:   model.loops=2 model.kind=experiments/008-densidad-bucle/piezas/modelo.py:SondaVentana model.x_extra=128
+# Datos: uv run python experiments/008-densidad-bucle/scripts/prepare_data.py --personas 50000
+name: sonda-b2
+experiment: 008-densidad-bucle
+data_dir: data/008-densidad-bucle/p50k
+tokenizer: data/008-densidad-bucle/p50k/tokenizer.json
+task: auto                        # experiments/008-densidad-bucle/task.py
+mode: ternary
+
+model:
+  kind: experiments/008-densidad-bucle/piezas/modelo.py:SondaLM
+  d_model: 256
+  n_layers: 2
+  n_heads: 4
+  d_ff: 1024
+  max_len: 64
+  loops: 1
+
+quant:                            # los de la referencia B
+  escala: media
+  umbral: 0.5
+  bits_activacion: 8
+  transicion_inicio: 0.25
+  transicion_fin: 0.50
+
+train:
+  steps: 48828                    # 48828 x 512 / 50k personas = 500 exposiciones
+  batch_size: 512
+  lr: 0.002                       # el de B; sin barrer a este tamaño
+  warmup: 500
+  lr_floor: 1.0                   # LR constante tras el warmup (con coseno el ternario colapsa)
+  weight_decay: 0.1
+  wd_off_at: 0.5
+  betas: [0.9, 0.99]
+  grad_clip: 1.0
+  precision: bf16
+  seed: 0
+  log_every: 500
+  save_every: 5000
+  compile: true
+  optimizer: experiments/008-densidad-bucle/piezas/monitor.py:adamw_monitor  # AdamW + medidas del conflicto entre pasadas
+
+eval:
+  precision: bf16
