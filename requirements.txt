@@ -1,0 +1,12 @@
+# Versiones usadas en las ejecuciones. torch: se usó la compilación CUDA cu126; la de CPU sirve para las pruebas.
+torch==2.14.1
+transformers==4.57.6
+tokenizers==0.22.2
+huggingface_hub==0.36.2
+gguf==0.19.0
+numpy==2.6.0
+pyarrow==27.0.0
+safetensors==0.8.0
+bitsandbytes==0.51.0
+lm_eval==0.4.13
+pytest==9.2.0
