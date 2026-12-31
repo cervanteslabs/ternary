@@ -1,0 +1,49 @@
+# B, la versión de referencia, con la pieza FP4 apagada. Brazos:
+#   B-F, B-FE, B4: --set model.fp4=f | fe | few
+#   A, A4:         --mode fp --set train.lr=0.001 [model.fp4=few]
+# Filtro de 50M tokens. Para 500M: --set train.steps=30518 train.warmup=500 (val 3,448 en el 003).
+# Para cambiar un valor sin editar: --set train.lr=1e-3
+name: p25m
+experiment: 007-ternario-fp4
+data_dir: data/003-flips          # FineWeb-2 es (lo prepara el 003)
+tokenizer: tokenizers/es-16k.json
+task: experiments/003-flips-sin-latentes/task.py:Task
+mode: ternary                     # fp = gemelo denso, con train.lr=0.001
+
+model:                            # 25M sin contar embeddings
+  kind: experiments/007-ternario-fp4/piezas/modelo.py:FP4LM
+  fp4: ""                         # "" = BF16; letras f (activaciones), e (error), w (pesos)
+  hadamard: true
+  bf16_bloques: 1
+  d_model: 512
+  n_layers: 8
+  n_heads: 8
+  d_ff: 2048
+  max_len: 512
+
+quant:                            # sin barrer: heredados de la receta inicial
+  escala: media
+  umbral: 0.5
+  bits_activacion: 8
+  transicion_inicio: 0.25         # solo con mode: transition
+  transicion_fin: 0.50
+
+train:
+  steps: 3052                     # 3052 x 32 x 512 = 50M tokens
+  batch_size: 32
+  lr: 0.002                       # barrido en el 003 a 50M: 0,0005 / 0,001 / 0,002 / 0,004
+  warmup: 150                     # sin barrer
+  weight_decay: 0.1               # sin barrer
+  wd_off_at: 0.5                  # sin barrer
+  betas: [0.9, 0.99]              # sin barrer
+  grad_clip: 1.0
+  lr_floor: 0.05
+  precision: bf16
+  seed: 0
+  log_every: 100
+  save_every: 500
+  optimizer: experiments/005-backward-disperso/piezas/optim.py:adamw  # mide trits que cambian y ceros
+  compile: true                   # B del 003 fue sin compilar: comparar solo con runs compilados
+
+eval:
+  precision: bf16

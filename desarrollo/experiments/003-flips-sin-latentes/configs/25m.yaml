@@ -1,0 +1,31 @@
+# Piloto: 25M sin contar embeddings, 200M tokens (12.500 pasos de 32 x 512).
+name: p25m
+experiment: 003-flips-sin-latentes
+data_dir: data/003-flips
+tokenizer: tokenizers/es-16k.json
+
+model:
+  d_model: 512
+  n_layers: 8
+  n_heads: 8
+  d_ff: 2048
+  max_len: 512
+
+quant:
+  escala: media
+  umbral: 0.5
+  bits_activacion: 8
+  transicion_inicio: 0.25
+  transicion_fin: 0.50
+
+train:
+  steps: 12500
+  batch_size: 32
+  lr: 0.001
+  warmup: 500
+  weight_decay: 0.1
+  wd_off_at: 0.5
+  seed: 0
+  log_every: 100
+  save_every: 500
+  optimizer: experiments/003-flips-sin-latentes/piezas/optim.py:adamw_stats

@@ -1,0 +1,44 @@
+# Fase 0 del 009: B de la referencia (25M, ternario) con filas de 1000 tokens del minigolfo.
+# Cada brazo cambia data_dir (la mezcla) y train.steps (tantos tokens como tienen sus filas, lote 16; se muestrea con reemplazo):
+#   es, eu, ca: 3063 pasos      es2, es+eu, es+ca: 6125
+# Datos: uv run python experiments/009-llave-idioma/scripts/prepare_data.py
+name: f0-es
+experiment: 009-llave-idioma
+data_dir: data/009-llave-idioma/es
+tokenizer: data/009-llave-idioma/tokenizer.json
+task: auto                        # experiments/009-llave-idioma/task.py
+mode: ternary
+
+model:                            # los de la referencia, salvo max_len
+  d_model: 512
+  n_layers: 8
+  n_heads: 8
+  d_ff: 2048
+  max_len: 1000
+
+quant:
+  escala: media
+  umbral: 0.5
+  bits_activacion: 8
+  transicion_inicio: 0.25
+  transicion_fin: 0.50
+
+train:
+  steps: 3063
+  batch_size: 16                  # 16 x 1000 = 16k tokens por paso, como la referencia (32 x 512)
+  lr: 0.002
+  warmup: 150
+  weight_decay: 0.1
+  wd_off_at: 0.5
+  betas: [0.9, 0.99]
+  grad_clip: 1.0
+  lr_floor: 0.05
+  precision: bf16
+  seed: 0
+  log_every: 100
+  save_every: 500
+  compile: true
+  optimizer: experiments/009-llave-idioma/piezas/monitor.py:adamw_lenguas  # AdamW + coseno entre lenguas
+
+eval:
+  precision: bf16

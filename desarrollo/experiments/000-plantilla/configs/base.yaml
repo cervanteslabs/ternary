@@ -1,0 +1,42 @@
+# Versión de referencia: brazo B (ternario BitNet b1.58 con STE, 25M) del 003.
+# Filtro de 50M tokens. Para 500M: --set train.steps=30518 train.warmup=500 (val 3,448 en el 003).
+# Para cambiar un valor sin editar: --set train.lr=1e-3
+name: p25m
+experiment: 000-plantilla
+data_dir: data/003-flips          # FineWeb-2 es (lo prepara el 003)
+tokenizer: tokenizers/es-16k.json
+task: experiments/003-flips-sin-latentes/task.py:Task
+mode: ternary                     # fp = gemelo denso, con train.lr=0.001
+
+model:                            # 25M sin contar embeddings
+  d_model: 512
+  n_layers: 8
+  n_heads: 8
+  d_ff: 2048
+  max_len: 512
+
+quant:                            # sin barrer: heredados de la receta inicial
+  escala: media
+  umbral: 0.5
+  bits_activacion: 8
+  transicion_inicio: 0.25         # solo con mode: transition
+  transicion_fin: 0.50
+
+train:
+  steps: 3052                     # 3052 x 32 x 512 = 50M tokens
+  batch_size: 32
+  lr: 0.002                       # barrido en el 003 a 50M: 0,0005 / 0,001 / 0,002 / 0,004
+  warmup: 150                     # sin barrer
+  weight_decay: 0.1               # sin barrer
+  wd_off_at: 0.5                  # sin barrer
+  betas: [0.9, 0.99]              # sin barrer
+  grad_clip: 1.0
+  lr_floor: 0.05
+  precision: bf16
+  seed: 0
+  log_every: 100
+  save_every: 500
+  compile: true                   # B del 003 fue sin compilar: comparar solo con runs compilados
+
+eval:
+  precision: bf16

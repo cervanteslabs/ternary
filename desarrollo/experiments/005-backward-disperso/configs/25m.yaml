@@ -1,0 +1,41 @@
+# Ternario 25M denso. Las variantes se piden con --set model.s / model.r / model.target.
+# 3052 pasos de 32 x 512 = 50M tokens. Datos y tarea del 003.
+name: p25m
+experiment: 005-backward-disperso
+data_dir: data/003-flips
+tokenizer: tokenizers/es-16k.json
+task: experiments/003-flips-sin-latentes/task.py:Task
+
+model:
+  kind: experiments/005-backward-disperso/piezas/modelo.py:SparseLM
+  d_model: 512
+  n_layers: 8
+  n_heads: 8
+  d_ff: 2048
+  max_len: 512
+  s: dense
+  r: 1.0
+  target: weight
+
+quant:
+  escala: media
+  umbral: 0.5
+  bits_activacion: 8
+  transicion_inicio: 0.25
+  transicion_fin: 0.50
+
+train:
+  steps: 3052
+  batch_size: 32
+  lr: 0.002          # ternario; FP usa 0.001 (mejores del barrido del 003)
+  warmup: 150
+  weight_decay: 0.1
+  wd_off_at: 0.5
+  seed: 0
+  log_every: 100
+  save_every: 500
+  compile: true
+  optimizer: experiments/005-backward-disperso/piezas/optim.py:adamw
+
+eval:
+  precision: bf16

@@ -1,0 +1,30 @@
+# Experimento 001: todos los mandos en un solo sitio.
+# Para cambiar uno sin editar el fichero: --set quant.escala=mediana
+name: mini
+experiment: 001-ordenes-json
+data_dir: data/001-ordenes-json
+tokenizer: tokenizers/es-4k.json
+
+model:              # ~5,8M de parámetros
+  d_model: 256
+  n_layers: 6
+  n_heads: 8
+  d_ff: 1024
+  max_len: 128
+
+quant:
+  escala: media            # media | mediana (de los valores absolutos)
+  umbral: 0.5              # |w| <= umbral*escala -> 0. Más umbral = más ceros
+  bits_activacion: 8       # precisión de las activaciones
+  transicion_inicio: 0.25  # solo con --mode transition: fracción del entrenamiento
+  transicion_fin: 0.50     # en la que se pasa de normal a ternario
+
+train:
+  steps: 6000
+  batch_size: 256
+  lr: 0.002
+  warmup: 300
+  weight_decay: 0.1
+  wd_off_at: 0.5           # a partir de aquí, sin weight decay
+  seed: 0
+  log_every: 200

@@ -1,0 +1,9 @@
+Write a Python function that checks whether a string is a palindrome.
+What does the SQL clause GROUP BY do?
+In Python, what is the difference between a list and a tuple?
+Tom has 5 apples, eats 2 and then buys 4 more. How many apples does he have now?
+All cats are mammals. Felix is a cat. Is Felix a mammal? Explain.
+A train travels 120 km in 2 hours. What is its speed in km/h?
+What is the capital of Japan?
+Who wrote the play Romeo and Juliet?
+In what year did the Second World War end?

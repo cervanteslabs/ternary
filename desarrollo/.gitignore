@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+/data/
+/runs/
+/.snapshots/
+*.pt
+!tests/golden/**/*.pt
+
+# Solo local, no se publica
+.claude/
+CLAUDE.md
+/docs/
